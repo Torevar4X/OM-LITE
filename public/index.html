@@ -1,0 +1,429 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>omniLITE</title>
+<style>
+:root{
+ --ground:#E8ECEF;--panel:#F7F9FA;--ink:#13202A;--mut:#5A6873;--line:#CDD5DB;--line2:#AEB9C2;
+ --sig:#2346B5;--sig-ink:#fff;--sig-soft:#DCE3F6;
+ --ok:#1D7A51;--warn:#9A6212;--bad:#B23A28;--ok-soft:#DCEFE5;--warn-soft:#F4E8D2;--bad-soft:#F5DEDA;
+ --sans:"Segoe UI Variable Text","Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif;
+ --disp:"Segoe UI Variable Display","Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+ --mono:"Cascadia Mono","Cascadia Code",Consolas,ui-monospace,monospace;
+ --nodeL:42%;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{
+ --ground:#10171D;--panel:#172129;--ink:#E2E8ED;--mut:#8D9BA6;--line:#2A3740;--line2:#3D4C57;
+ --sig:#7F9CFF;--sig-ink:#0E1630;--sig-soft:#1E2A4A;
+ --ok:#5CC495;--warn:#E0AE5C;--bad:#F08672;--ok-soft:#173327;--warn-soft:#3A2D16;--bad-soft:#3D1F1A;
+ --nodeL:62%;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--ground)}
+body{margin:0;color:var(--ink);font:14px/1.55 var(--sans);display:flex;min-height:100vh;background:var(--ground)}
+code,.mono{font-family:var(--mono);font-size:12.5px}
+code{background:var(--ground);border:1px solid var(--line);border-radius:4px;padding:1px 6px;word-break:break-all}
+
+/* rail */
+aside{width:228px;flex:none;position:sticky;top:0;height:100vh;padding:22px 14px;display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font:600 17px/1 var(--disp);letter-spacing:-.01em;padding:0 10px 20px}
+.brand svg{flex:none}
+aside nav{display:flex;flex-direction:column;gap:2px}
+aside nav button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:6px;color:var(--mut);font-weight:500}
+aside nav button:hover{background:var(--panel);color:var(--ink)}
+aside nav button.on{background:var(--panel);color:var(--ink);box-shadow:inset 3px 0 0 var(--sig)}
+.n{font:500 12px var(--mono);color:var(--mut);min-width:18px;text-align:right}
+.st{display:inline-flex;align-items:center;gap:10px}
+.st i{font:600 11px/1 var(--sans);font-style:normal;width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;border:1.5px solid var(--line2);color:var(--mut)}
+.st i.done{background:var(--sig);border-color:var(--sig);color:var(--sig-ink)}
+button.after .st i{border-color:transparent}
+button.after{margin-top:10px;position:relative}button.after::before{content:"";position:absolute;left:10px;right:10px;top:-6px;border-top:1px solid var(--line)}
+.next{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between;background:var(--sig-soft);border:1px solid var(--sig);border-radius:10px;padding:14px 18px;margin:18px 0 0}
+#nokeys{margin:0 0 18px}
+.pvs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.pvs button{display:inline-flex;align-items:center;gap:8px;padding:7px 12px}
+.pvs button small{color:var(--mut);font-weight:400}
+.pvs button.on{border-color:var(--sig);box-shadow:inset 0 0 0 1px var(--sig);background:var(--sig-soft)}
+.chain li.nokey{border-style:dashed;border-color:var(--bad);color:var(--bad)}
+.route li.nokey .m{color:var(--bad)}
+.endpoint{margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+.endpoint code{display:block;margin:4px 0 8px;font-size:11.5px;background:var(--panel);word-break:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* page */
+main{flex:1;min-width:0;padding:34px 40px 80px}
+.page{max-width:960px}
+.head{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px}
+.head>div{flex:1}
+h1{font:600 26px/1.2 var(--disp);letter-spacing:-.015em;margin:0 0 4px}
+.lede{color:var(--mut);margin:0;max-width:64ch}
+h2{font:600 15px/1.3 var(--disp);margin:0 0 12px}
+h3{font:600 16px/1.3 var(--disp);margin:0}
+.block{margin-top:34px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.mut{color:var(--mut)}.err{color:var(--bad)}
+.hint{font-size:12.5px;color:var(--mut)}
+
+/* controls */
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{background:var(--ground);border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-width:0}
+input:hover,select:hover,textarea:hover{border-color:var(--line2)}
+input[type=checkbox]{accent-color:var(--sig);width:15px;height:15px;vertical-align:-2px;margin:0 6px 0 0}
+textarea{width:100%;min-height:64px;resize:vertical;font:12.5px/1.5 var(--mono)}
+button{cursor:pointer;background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:6px 12px;font-weight:500;white-space:nowrap}
+button:hover{border-color:var(--ink)}
+button.p{background:var(--sig);border-color:var(--sig);color:var(--sig-ink)}
+button.p:hover{filter:brightness(1.08)}
+button.q{border-color:transparent;background:none;color:var(--mut);padding:4px 8px}
+button.q:hover{color:var(--ink);background:var(--ground)}
+button.danger:hover{color:var(--bad);border-color:var(--bad)}
+:focus-visible{outline:2px solid var(--sig);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.grow{flex:1;min-width:150px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px;margin-bottom:14px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mut);font-weight:500}
+.f input,.f select{color:var(--ink);font-size:14px;font-weight:400}
+.sub{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.check{font-size:13px;color:var(--mut);display:inline-flex;align-items:center}
+
+/* tables */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mut);font-weight:500;font-size:12.5px;border-bottom-color:var(--line2)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:var(--mut);margin:4px 0}
+
+/* chips & provider dots */
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:1px 9px;border-radius:999px;background:var(--ground);border:1px solid var(--line);color:var(--mut)}
+.chip.ok{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.chip.warn{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+.chip.bad{background:var(--bad-soft);border-color:transparent;color:var(--bad)}
+.pdot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none;background:hsl(var(--h) 55% var(--nodeL))}
+.prov{display:inline-flex;align-items:center;gap:7px}
+
+/* model picker */
+.list{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:var(--ground);padding:4px 0}
+.list label{display:flex;align-items:center;padding:3px 10px;font:12.5px var(--mono);cursor:pointer}
+.list label:hover{background:var(--panel)}
+.list label .mut{margin-left:auto;padding-left:12px}
+
+/* selected route (builder): numbered because order = priority */
+.route{list-style:none;margin:0;padding:0;counter-reset:r;border:1px solid var(--line);border-radius:8px;background:var(--ground);max-height:380px;overflow:auto}
+.route li{counter-increment:r;display:flex;align-items:center;gap:10px;padding:5px 6px 5px 10px;border-bottom:1px solid var(--line)}
+.route li:last-child{border-bottom:0}
+.route li::before{content:counter(r);font:500 12px var(--mono);color:var(--mut);min-width:22px;text-align:right}
+.route li:first-child::before{color:var(--sig);font-weight:700}
+.route .m{flex:1;min-width:0;font:12.5px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.route .m small{color:var(--mut);font:inherit}
+.tally{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+
+/* the signal path: each combo drawn as its routing chain */
+.combo{padding:20px 0;border-top:1px solid var(--line)}
+.combo:first-child{border-top:0;padding-top:4px}
+.combo-h{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chain{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:8px 26px}
+.chain li{position:relative;display:flex;align-items:center;gap:7px;padding:5px 10px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);font:12px var(--mono);max-width:100%}
+.chain li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chain li:not(:last-child)::after{content:"";position:absolute;right:-21px;top:50%;width:16px;border-top:2px solid var(--line2)}
+.chain li:first-child{border-color:var(--sig);box-shadow:0 0 0 1px var(--sig)}
+.chain li.more{border-style:dashed;color:var(--mut);font-family:var(--sans)}
+.chain.race li:not(:last-child)::after{border-top-style:dotted}
+.creds{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:13px;margin-bottom:12px}
+.creds>span{color:var(--mut)}
+.out{white-space:pre-wrap;margin-top:10px;font:12.5px var(--mono);color:var(--mut)}
+.out.good{color:var(--ok)}.out.fail{color:var(--bad)}
+.tests td{vertical-align:top}.tests .det{font:12px var(--mono);color:var(--mut);max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tests .hint{font-size:11.5px;margin-top:1px}button:disabled{opacity:.55;cursor:default}
+
+/* usage */
+.figs{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.fig{flex:1 1 130px;padding:14px 18px;border-left:1px solid var(--line)}
+.fig:first-child{border-left:0}
+.fig span{display:block;font-size:12.5px;color:var(--mut)}
+.fig b{display:block;font:600 22px/1.25 var(--disp);font-variant-numeric:tabular-nums}
+.bars{display:flex;gap:14px;align-items:flex-end;height:150px;padding-top:6px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums;gap:4px}
+.bar i{display:block;width:100%;max-width:56px;background:var(--sig);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.bar.today i{opacity:1}.bar.today span:last-child{color:var(--ink);font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* dialogs */
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:12px;width:min(720px,94vw);padding:20px 22px}
+dialog::backdrop{background:rgb(8 14 20 / .55)}
+pre{background:var(--ground);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;max-height:340px;margin:10px 0;font:12.5px/1.55 var(--mono)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line2);border-radius:7px;overflow:hidden;margin-bottom:12px}
+.seg button{border:0;border-radius:0;border-left:1px solid var(--line2);background:none}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--sig);color:var(--sig-ink)}
+.ocbox{background:var(--ground);border:1px solid var(--line);border-left:3px solid var(--sig);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.ocbox .check{margin-right:14px}
+.ocstat{margin-top:10px;line-height:1.7}.ocstat code{background:var(--panel)}
+
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+@media(max-width:720px){
+ body{display:block}
+ aside{position:static;width:auto;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line)}
+ .brand{padding:0 10px 0 4px}aside nav{flex-direction:row;flex-wrap:wrap}aside nav button{width:auto;gap:8px}
+ aside nav button.on{box-shadow:inset 0 -3px 0 var(--sig)}
+ .endpoint{display:none}main{padding:22px 14px 60px}.panel{padding:14px}aside nav{flex-wrap:nowrap;overflow-x:auto;max-width:100%}.creds{grid-template-columns:1fr}.creds>span{margin-top:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<aside>
+ <div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="4" cy="11" r="2.6" fill="currentColor"/><path d="M6.5 11h4M10.5 11 17 4.5M10.5 11H17M10.5 11 17 17.5" stroke="currentColor" stroke-width="1.6" fill="none"/><circle cx="18" cy="4.5" r="2" fill="var(--sig)"/><circle cx="18" cy="11" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="18" cy="17.5" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>omniLITE</div>
+ <nav aria-label="Sections">
+  <button data-p="keys" onclick="tab('keys')"><span class="st"><i id="s1">1</i>Provider keys</span><span class="n" id="nkeys"></span></button>
+  <button data-p="combos" onclick="tab('combos')"><span class="st"><i id="s2">2</i>Combos</span><span class="n" id="ncombos"></span></button>
+  <button data-p="usage" onclick="tab('usage')" class="after"><span class="st"><i aria-hidden="true"></i>Usage</span></button>
+ </nav>
+ <div class="endpoint">Base URL for agents<code id="ep">…</code><button class="q" style="padding-left:0" onclick="copyText(S.base,this)">Copy URL</button></div>
+</aside>
+<main>
+
+<section id="p-keys" class="page" hidden>
+ <div class="head"><div><h1>Provider keys</h1><p class="lede">Start here. Add an API key for each AI service you want to use; your combos are built from the models of these providers. When a provider has several keys, they are used in turn.</p></div></div>
+ <div class="panel">
+  <div class="fields">
+   <label class="f">Provider<select id="prov" onchange="provHint()"></select><span class="hint" id="provhint"></span></label>
+   <label class="f">Label (optional)<input id="label" placeholder="e.g. personal account"></label>
+  </div>
+  <label class="f">API keys<textarea id="keys" placeholder="Paste one or more keys, one per line or separated by commas"></textarea></label>
+  <div class="row" style="margin:12px 0 0"><button class="p" onclick="addKeys()">Add keys</button><button onclick="customProv()">Add custom provider</button><span id="kmsg" class="err"></span></div>
+ </div>
+ <div id="next1" class="next" hidden></div>
+ <div class="block"><h2>Your keys</h2><div id="keytbl"></div></div>
+ <div class="block"><h2>All providers</h2><p class="hint" style="margin:-6px 0 10px">Only providers with at least one key can be used in combos.</p><div class="panel" style="padding:6px 10px"><div id="provtbl"></div></div><div id="hidden" class="hint" style="margin-top:10px"></div></div>
+</section>
+
+<section id="p-combos" class="page" hidden>
+ <div class="head"><div><h1>Combos</h1><p class="lede">A combo is an ordered chain of models, taken from the providers you have keys for. It gets its own API key for your agents; omniLITE sends each request to the first model in the chain that answers.</p></div></div>
+ <div id="nokeys" class="next" hidden><div><b>Add a provider key first.</b><br><span class="mut">Combos are built from the models of providers you have keys for, and you haven’t added any keys yet.</span></div><button class="p" onclick="tab('keys');$('#keys').focus()">Go to provider keys</button></div>
+ <div class="panel" id="builder">
+  <h2 id="btitle">New combo</h2>
+  <div class="fields">
+   <label class="f">Name<input id="cname" placeholder="e.g. coder"></label>
+   <label class="f">Strategy<select id="strat" onchange="stratChg()"><option value="race">Race: fastest model wins</option><option value="fallback">Fallback: one at a time, in order</option><option value="round-robin">Round-robin: rotate the first model</option></select></label>
+   <label class="f">AI name (optional)<input id="ainame" placeholder="What the model calls itself"></label>
+   <label class="f">Names to replace (optional)<input id="repl" placeholder="e.g. Claude, ChatGPT"></label>
+  </div>
+  <div class="row hint" id="raceopts">Run up to <input id="par" type="number" min="2" max="5" value="2" style="width:62px" aria-label="Models at once"> models at once, starting the next one after <input id="hedge" type="number" min="0" step="0.5" value="2.5" style="width:70px" aria-label="Seconds before starting the next model"> seconds without an answer.</div>
+
+  <div class="sub">
+   <h2>Add models from your providers</h2>
+   <div class="pvs" id="pvs" role="group" aria-label="Providers with keys"></div>
+   <div class="row" id="allrow" hidden><label class="check"><input type="checkbox" id="all" onchange="loadModels(mp)">Include paid OpenRouter models</label></div>
+   <div id="mbox" hidden><div class="row"><input id="q" placeholder="Filter models" class="grow" oninput="renderModels()" aria-label="Filter models"><button onclick="addModels(false)">Add checked</button><button onclick="addModels(true)">Add all shown</button></div><div class="list" id="mlist"></div></div>
+   <div class="row" style="margin-top:10px"><button onclick="addAll()" id="addallbtn">Add models from all my providers</button><span class="hint">Adds every chat model from each provider you have a key for.</span></div>
+  </div>
+
+  <div class="sub">
+   <div class="row" style="margin-bottom:8px"><h2 class="grow" style="margin:0">Chain order</h2><button class="q" onclick="sortBest()">Sort best first</button><button class="q" onclick="interleave()">Interleave providers</button><label class="check"><input type="checkbox" id="auto" checked>Keep sorted</label></div>
+   <div id="sel"></div>
+  </div>
+  <div class="row" style="margin:16px 0 0"><button class="p" onclick="saveCombo()" id="savebtn">Save combo</button><button onclick="resetBuilder()">Clear</button><span id="msg" class="err"></span></div>
+ </div>
+ <div class="block"><h2>Your combos</h2><div id="combos"></div></div>
+</section>
+
+<section id="p-usage" class="page" hidden>
+ <div class="head"><div><h1>Usage</h1><p class="lede">Requests and tokens across all combos. When a provider doesn’t report token counts, they’re estimated at about 4 characters per token and marked ≈.</p></div><button class="danger" onclick="resetStats()">Reset stats</button></div>
+ <div class="figs" id="tiles"></div>
+ <div class="block"><h2>Tokens, last 7 days</h2><div class="panel"><div class="bars" id="bars"></div></div></div>
+ <div class="block"><h2>Paused right now</h2><div id="paused"></div></div>
+ <div class="block grid2"><div><h2>By combo</h2><div id="ucombo"></div></div><div><h2>Recent requests</h2><div id="urecent"></div></div></div>
+ <div class="block"><h2>By model</h2><div id="umodel"></div></div>
+</section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgt"><div class="row"><h2 class="grow" id="dlgt" style="margin:0">Connect an agent</h2><button class="q" onclick="$('#dlg').close()" aria-label="Close">✕</button></div>
+<div class="seg" id="dtabs"><button data-t="opencode" onclick="cur.t='opencode';showCfg()">OpenCode</button><button data-t="aider" onclick="cur.t='aider';showCfg()">Aider</button><button data-t="generic" onclick="cur.t='generic';showCfg()">Cline, Roo, Kilo, Continue</button><button data-t="test" onclick="cur.t='test';showCfg()">Test with curl</button></div>
+<div id="ocbox" class="ocbox">
+ <h2>Set up OpenCode for me</h2>
+ <div class="row" role="radiogroup" aria-label="Where to save">
+  <label class="check"><input type="radio" name="ocs" value="global" checked onchange="ocScope()">All projects (global config)</label>
+  <label class="check"><input type="radio" name="ocs" value="project" onchange="ocScope()">One project folder</label>
+ </div>
+ <div class="row" id="ocdirrow" hidden><input id="ocdir" class="grow mono" placeholder="Full folder path, e.g. D:\code\my-app" aria-label="Project folder" onchange="localStorage.ocdir=this.value;ocCheck()"><button onclick="ocCheck()">Check folder</button></div>
+ <label class="check"><input type="checkbox" id="ocdef" checked>Make this combo OpenCode’s default model</label>
+ <div id="ocstat" class="ocstat hint">Checking OpenCode’s config…</div>
+ <div class="row" style="margin:12px 0 0"><button class="p" id="ocgo" onclick="ocApply(false)">Save to OpenCode</button><button class="q danger" id="ocrm" onclick="ocApply(true)" hidden>Remove from OpenCode</button></div>
+</div>
+<label id="envrow" class="check"><input type="checkbox" onchange="cur.env=this.checked;showCfg()">Read the key from the OMNILITE_KEY environment variable instead of writing it in the file</label>
+<div id="dnote" class="hint" style="margin-top:10px"></div><pre id="dcode"></pre>
+<div class="row" style="margin:0"><button class="p" onclick="copyCfg(this)">Copy</button></div></dialog>
+
+<dialog id="pdlg" aria-labelledby="pdlgt"><h2 id="pdlgt">Edit provider</h2>
+<div class="fields" style="grid-template-columns:1fr"><label class="f">Display name<input id="pname"></label><label class="f">Base URL<input id="pbase" placeholder="https://api.example.com/v1" class="mono"></label></div>
+<div class="hint" id="pnote"></div>
+<div class="row" style="margin:14px 0 0"><button class="p" onclick="saveProv()">Save provider</button><button onclick="$('#pdlg').close()">Cancel</button><button id="preset" class="q" onclick="resetProv()" hidden>Reset to default</button><span id="perr" class="err"></span></div></dialog>
+
+<script>
+const $=s=>document.querySelector(s);// Ranking: higher score = tried earlier. Edit TIERS to match your taste (regex on model id).
+const TIERS=[
+ [100,/kimi-k2|deepseek-(v3|r1)|glm-[45]|qwen3-coder|qwen3-(235|480)|gpt-oss-120b|minimax-m|nemotron-3-ultra|mistral-large|gemini-(2\.5|3)-pro/],
+ [60,/laguna-s|north|nemotron-3-super|qwen3-(30|32|80)|llama-3\.3-70b|llama-4|gpt-oss-20b|devstral|codestral|gemini-(2\.5|3)-flash|nex-n.*pro/],
+ [30,/nemotron|qwen|llama|gemma|mistral|deepseek|nex-n/]];
+function score(id){const s=id.toLowerCase();const n=[...s.matchAll(/(?<![a-z])(\d+(?:\.\d+)?)b/g)].map(m=>+m[1]);
+ let v=n.length?Math.min(Math.log2(Math.max(...n)+1)*8,70):20;
+ for(const[b,r]of TIERS)if(r.test(s)){v+=b;break}
+ if(/coder|code/.test(s))v+=10;if(/safety|guard|moderat/.test(s))v-=500;if(/(^|[-\/])vl([-:]|$)|vision|omni/.test(s))v-=30;
+ if(/mini|nano|lite|tiny|lightning|small|instant|(^|-)xs/.test(s))v-=25;return v}
+function sortBest(){sel=sel.map((t,i)=>({t,i,v:score(t.model)})).sort((a,b)=>b.v-a.v||a.i-b.i).map(x=>x.t);renderSel()}
+function auto(){$('#auto').checked?sortBest():renderSel()}
+let S={providers:{},keys:[],combos:[],base:''},sel=[],models=[],mp='',editing=null;
+async function api(p,m='GET',b){const r=await fetch('/api'+p,{method:m,headers:{'Content-Type':'application/json','x-admin-token':localStorage.tok||''},body:b&&JSON.stringify(b)});
+ if(r.status===401){const t=prompt('Admin token');if(t){localStorage.tok=t;return api(p,m,b)}}
+ const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sid=s=>String(s).replace(/\W/g,'');// ids used inside onclick="…('id')": letters/digits only
+// each provider gets a stable colour, so mixed chains and interleaving are visible at a glance
+const HUES=[212,28,150,280,345,52,190,95,318,12];
+const hue=p=>{const i=Object.keys(S.providers).indexOf(p);if(i>=0)return HUES[i%HUES.length];let h=0;for(const c of String(p))h=(h*31+c.charCodeAt(0))>>>0;return HUES[h%HUES.length]};
+const pdot=p=>`<span class="pdot" style="--h:${hue(p)}"></span>`;
+const pname=p=>esc(S.providers[p]?.name||p);
+function copyText(t,b){navigator.clipboard.writeText(t);if(b){const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1400)}}
+// providers you can build combos from = providers with at least one enabled key, in the providers' order
+const nKeys=p=>S.keys.filter(k=>k.provider===p&&k.enabled!==false).length;
+const hasKey=p=>nKeys(p)>0;
+const keyed=()=>Object.keys(S.providers).filter(hasKey);
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+async function load(){S=await api('/state');
+ const v=$('#prov').value;$('#prov').innerHTML=Object.entries(S.providers).map(([k,p])=>{const n=nKeys(k);return`<option value="${esc(k)}">${esc(p.name)}${n?' ('+plural(n,'key')+')':''}</option>`}).join('');if(v&&S.providers[v])$('#prov').value=v;
+ const kp=keyed();
+ $('#nkeys').textContent=S.keys.length||'';$('#ncombos').textContent=S.combos.length||'';$('#ep').textContent=S.base;$('#ep').title=S.base;
+ $('#s1').classList.toggle('done',kp.length>0);$('#s1').textContent=kp.length?'✓':'1';$('#s2').classList.toggle('done',S.combos.length>0);$('#s2').textContent=S.combos.length?'✓':'2';
+ $('#nokeys').hidden=kp.length>0;$('#builder').hidden=!kp.length&&!editing;
+ $('#next1').hidden=!kp.length;
+ $('#next1').innerHTML=kp.length?`<div><b>Step 2: build a combo.</b><br><span class="mut">Your providers with keys:</span><div class="tally" style="margin:6px 0 0">${kp.map(p=>`<span class="chip">${pdot(p)}${pname(p)}</span>`).join('')}</div></div><button class="p" onclick="tab('combos')">Build a combo</button>`:'';
+ if(mp&&!hasKey(mp)){mp='';models=[];$('#mbox').hidden=true}
+ provHint();renderKeys();renderProvs();renderPvs();renderCombos();renderSel()}
+function provHint(){const p=$('#prov').value,n=p?nKeys(p):0;$('#provhint').textContent=n?`You already have ${plural(n,'key')} for this provider. More keys are used in turn.`:''}
+function renderPvs(){const kp=keyed();
+ $('#pvs').innerHTML=kp.map(p=>`<button class="${p===mp?'on':''}" aria-pressed="${p===mp}" onclick="loadModels('${sid(p)}')">${pdot(p)}${pname(p)} <small>${plural(nKeys(p),'key')}</small></button>`).join('')+`<button class="q" onclick="tab('keys');$('#keys').focus()">Add another provider</button>`;
+ $('#allrow').hidden=mp!=='openrouter';$('#addallbtn').textContent=kp.length>1?`Add models from all ${kp.length} providers`:'Add all models from '+(kp[0]?S.providers[kp[0]].name:'my provider')}
+function addKeyFor(p){$('#prov').value=p;provHint();$('#keys').focus();scrollTo(0,0)}
+async function addKeys(){$('#kmsg').textContent='';if(!$('#keys').value.trim())return $('#kmsg').textContent='Paste at least one key first.';
+ try{await api('/keys','POST',{provider:$('#prov').value,keys:$('#keys').value,label:$('#label').value});$('#keys').value='';load()}catch(e){$('#kmsg').textContent=e.message}}
+async function customProv(){const id=prompt('Short id (e.g. together)');if(!id)return;const base=prompt('OpenAI-compatible base URL (e.g. https://api.together.xyz/v1)');if(!base)return;try{await api('/providers','POST',{id,name:id,base});load()}catch(e){alert(e.message)}}
+function renderKeys(){$('#keytbl').innerHTML=S.keys.length?'<div class="panel" style="padding:6px 10px"><div class="tw"><table><tr><th>Provider</th><th>Key</th><th>Label</th><th class="num">Succeeded</th><th class="num">Failed</th><th></th></tr>'+S.keys.map(k=>
+ `<tr><td><span class="prov">${pdot(k.provider)}${pname(k.provider)}</span></td><td><code>${esc(k.key)}</code>${k.cooling?' <span class="chip warn" title="Rejected by the provider (401); paused for a few minutes">Paused</span>':''}</td><td>${esc(k.label)||'<span class="mut">–</span>'}</td><td class="num">${k.ok||0}</td><td class="num">${k.fail||0}</td><td style="text-align:right"><button class="q danger" onclick="delKey('${sid(k.id)}')" aria-label="Delete key">Delete</button></td></tr>`).join('')+'</table></div></div>'
+ :'<p class="empty">No keys yet. Choose a provider above and paste a key to get started.</p>'}
+async function delKey(id){if(confirm('Delete this key?')){await api('/keys/'+id,'DELETE');load()}}
+async function loadModels(pv){$('#msg').textContent='';if(!pv)return;mp=pv;renderPvs();$('#mlist').innerHTML='<p class="empty" style="padding:6px 10px">Loading models from '+pname(pv)+'…</p>';$('#mbox').hidden=false;
+ try{models=await api('/models/'+pv+($('#all').checked&&pv==='openrouter'?'?all=1':''));if(mp===pv)renderModels()}catch(e){$('#mbox').hidden=true;$('#msg').textContent=pname(pv)+': '+e.message}}
+const shown=()=>models.filter(m=>m.id.toLowerCase().includes($('#q').value.toLowerCase()));
+function renderModels(){$('#mlist').innerHTML=shown().map(m=>`<label><input type="checkbox" value="${esc(m.id)}">${esc(m.id)}<span class="mut">${m.ctx?Math.round(m.ctx/1000)+'k':''}</span></label>`).join('')||'<p class="empty" style="padding:6px 10px">No models match this filter.</p>'}
+function addModels(all){const p=mp;const ids=all?shown().map(m=>m.id):[...document.querySelectorAll('#mlist input:checked')].map(i=>i.value);
+ ids.forEach(id=>{if(!sel.some(t=>t.provider===p&&t.model===id))sel.push({provider:p,model:id})});auto()}
+function renderSel(){const cnt={};sel.forEach(t=>cnt[t.provider]=(cnt[t.provider]||0)+1);
+ $('#sel').innerHTML=sel.length?'<div class="tally">'+Object.entries(cnt).map(([p,n])=>`<span class="chip">${pdot(p)}${pname(p)} ${n}</span>`).join('')+'</div>'+(sel.some(t=>!hasKey(t.provider))?'<p class="err" style="margin:0 0 8px">Models in red belong to a provider you no longer have a key for. They will be skipped until you add a key or remove them.</p>':'')+'<ol class="route">'+sel.map((t,i)=>`<li class="${hasKey(t.provider)?'':'nokey'}">${pdot(t.provider)}<span class="m" title="${esc(t.provider)}/${esc(t.model)}">${esc(t.model)} <small>${pname(t.provider)}</small></span><button class="q" onclick="mv(${i},-1)" aria-label="Move up"${i?'':' disabled'}>↑</button><button class="q" onclick="mv(${i},1)" aria-label="Move down"${i<sel.length-1?'':' disabled'}>↓</button><button class="q danger" onclick="sel.splice(${i},1);renderSel()" aria-label="Remove">✕</button></li>`).join('')+'</ol>'
+ :'<p class="empty">No models in the chain yet. Pick one of your providers above, tick the models you want and add them. The first model in the chain is tried first.</p>'}
+async function addAll(){$('#msg').textContent='';const ps=[...new Set(S.keys.map(k=>k.provider))];if(!ps.length)return $('#msg').textContent='Add at least one provider key first.';
+ for(const p of ps){try{(await api('/models/'+p)).forEach(m=>{if(!sel.some(t=>t.provider===p&&t.model===m.id))sel.push({provider:p,model:m.id})})}catch(e){$('#msg').textContent+=' '+p+': '+e.message}}auto()}
+function interleave(){const g={};sel.forEach(t=>(g[t.provider]=g[t.provider]||[]).push(t));const q=Object.values(g),o=[];while(q.some(a=>a.length))q.forEach(a=>a.length&&o.push(a.shift()));sel=o;renderSel()}
+function mv(i,d){const j=i+d;if(j<0||j>=sel.length)return;[sel[i],sel[j]]=[sel[j],sel[i]];renderSel()}
+function resetBuilder(){sel=[];editing=null;$('#cname').value='';$('#ainame').value='';$('#repl').value='';$('#strat').value='race';$('#par').value=2;$('#hedge').value=2.5;stratChg();$('#btitle').textContent='New combo';$('#savebtn').textContent='Save combo';$('#msg').textContent='';renderSel()}
+async function saveCombo(){$('#msg').textContent='';try{const b={name:$('#cname').value.trim(),strategy:$('#strat').value,parallel:+$('#par').value||2,hedgeMs:Math.round(($('#hedge').value===''?2.5:+$('#hedge').value)*1000),aiName:$('#ainame').value.trim(),replaceNames:$('#repl').value.trim(),targets:sel};
+ if(!b.name)throw new Error('Give the combo a name.');if(!sel.length)throw new Error('Add at least one model to the chain.');
+ await(editing?api('/combos/'+editing,'PUT',b):api('/combos','POST',b));resetBuilder();load()}catch(e){$('#msg').textContent=e.message}}
+const SLBL={race:'Race','fallback':'Fallback','round-robin':'Round-robin'};
+const STIP={race:'Several models run at once; the fastest answer wins',fallback:'Models are tried one at a time, in order','round-robin':'Each request starts at the next model in the chain'};
+function chain(c){const max=7,ts=c.targets.slice(0,max);return`<ol class="chain${c.strategy==='race'?' race':''}" aria-label="Model chain">`+ts.map(t=>`<li class="${hasKey(t.provider)?'':'nokey'}" title="${esc(t.provider)}/${esc(t.model)}${hasKey(t.provider)?'':' – no key for this provider, skipped'}">${pdot(t.provider)}<span>${esc(t.model)}</span></li>`).join('')+(c.targets.length>max?`<li class="more">${c.targets.length-max} more</li>`:'')+'</ol>'}
+function renderCombos(){$('#combos').innerHTML=S.combos.length?'<div class="panel">'+S.combos.map(c=>{const id=sid(c.id);return`<div class="combo">
+ <div class="combo-h"><h3>${esc(c.name)}</h3><span class="chip" title="${esc(STIP[c.strategy]||'')}">${esc(SLBL[c.strategy]||c.strategy)}</span><span class="chip">${c.targets.length} model${c.targets.length===1?'':'s'}</span>${c.aiName?`<span class="chip">Calls itself ${esc(c.aiName)}</span>`:''}${(n=>n?`<span class="chip bad" title="Add a key for these providers or remove the models">${plural(n,'model')} without a key</span>`:'')(c.targets.filter(t=>!hasKey(t.provider)).length)}</div>
+ ${chain(c)}
+ <div class="creds"><span>API key</span><code>${esc(c.apiKey)}</code><button class="q" onclick="copyKey('${id}',this)">Copy key</button><span>Model name</span><code>${esc(c.name)}</code><span class="hint">any name works</span></div>
+ <div class="row" style="margin:0"><button class="p" onclick="connect('${id}')">Connect an agent</button><button id="ta${id}" onclick="testAll('${id}')">Test all models</button><button class="q" onclick="test('${id}')" title="Send one request through the combo, the way an agent would">Quick test</button><button onclick="edit('${id}')">Edit</button><button onclick="rot('${id}')">New key</button><button class="q danger" onclick="delCombo('${id}')">Delete</button></div>
+ <div class="out" id="o${id}"></div><div class="tests" id="t${id}"></div></div>`}).join('')+'</div>'
+ :'<p class="empty">'+(keyed().length?'No combos yet. Build one above, and it gets its own API key for your agents.':'No combos yet.')+'</p>';Object.keys(TR).forEach(drawTests)}
+function copyKey(id,b){copyText(S.combos.find(c=>c.id===id).apiKey,b)}
+function edit(id){const c=S.combos.find(c=>c.id===id);editing=id;sel=[...c.targets];$('#cname').value=c.name;$('#ainame').value=c.aiName||'';$('#repl').value=c.replaceNames||'';$('#strat').value=c.strategy;$('#par').value=c.parallel||2;$('#hedge').value=c.hedgeMs!=null?c.hedgeMs/1000:2.5;stratChg();$('#btitle').textContent='Editing “'+c.name+'”';$('#savebtn').textContent='Save changes';renderSel();scrollTo(0,0);$('#cname').focus()}
+async function rot(id){if(confirm('Create a new key for this combo? The old key stops working right away.')){await api('/combos/'+id+'/rotate','POST',{});load()}}
+async function delCombo(id){if(confirm('Delete this combo? Agents using its key will stop working.')){await api('/combos/'+id,'DELETE');load()}}
+// ---- Test all models: every model of the combo gets its own small request (max 2 at a time per provider) ----
+const TR={};// combo id -> {rows:[{t,s:'wait'|'run'|'done',res}], running}
+function drawTests(id){const T=TR[id],box=$('#t'+id);if(!T||!box)return;const R=T.rows,done=R.filter(r=>r.s==='done'),ok=done.filter(r=>r.res.ok),bad=done.filter(r=>!r.res.ok);
+ const head=T.running?`Testing ${done.length+1>R.length?R.length:done.length+1} of ${R.length} models…`:`<b>${ok.length} of ${R.length} models answered.</b>`+(bad.length?` ${bad.length} failed.`:' All good.');
+ const res=r=>r.s==='wait'?'<span class="chip">Waiting</span>':r.s==='run'?'<span class="chip warn">Testing…</span>':r.res.ok?`<span class="chip ok">✓ ${r.res.ms} ms</span>`:`<span class="chip bad">✗ ${r.res.status||'error'}</span>`;
+ const det=r=>r.s!=='done'?'':r.res.ok?esc(r.res.reply||'(empty reply)'):esc(r.res.error||'');
+ box.innerHTML=`<div class="row" style="margin:14px 0 8px"><span class="grow">${head}</span>`+(!T.running&&bad.length&&ok.length?`<button class="danger" onclick="dropFailed('${id}')">Remove the ${bad.length} failed model${bad.length>1?'s':''} from this combo</button>`:'')+(!T.running?`<button class="q" onclick="delete TR['${id}'];$('#t${id}').innerHTML=''">Hide results</button>`:'')+'</div>'
+  +'<div class="tw"><table><tr><th class="num">#</th><th>Model</th><th>Result</th><th>Reply or error</th></tr>'+R.map((r,i)=>`<tr><td class="num mut">${i+1}</td><td><span class="prov">${pdot(r.t.provider)}<span class="mono">${esc(r.t.model)}</span></span><div class="hint">${pname(r.t.provider)}${r.res&&r.res.key?' · key '+esc(r.res.key):''}</div></td><td>${res(r)}</td><td class="det" title="${det(r)}">${det(r)}</td></tr>`).join('')+'</table></div>'}
+async function testAll(id){const c=S.combos.find(c=>c.id===id);if(!c||(TR[id]&&TR[id].running))return;if(!c.targets.length)return;
+ const T=TR[id]={rows:c.targets.map(t=>({t,s:'wait'})),running:true},busy={};$('#ta'+id).disabled=true;drawTests(id);
+ const next=()=>T.rows.find(r=>r.s==='wait'&&(busy[r.t.provider]||0)<2);
+ const worker=async()=>{for(;;){const r=next();if(!r){if(!T.rows.some(x=>x.s==='wait'))return;await new Promise(z=>setTimeout(z,150));continue}
+  r.s='run';busy[r.t.provider]=(busy[r.t.provider]||0)+1;drawTests(id);
+  try{r.res=await api('/test','POST',{provider:r.t.provider,model:r.t.model})}catch(e){r.res={ok:false,status:0,error:e.message}}
+  busy[r.t.provider]--;r.s='done';drawTests(id)}};
+ await Promise.all(Array.from({length:Math.min(6,T.rows.length)},worker));T.running=false;const b=$('#ta'+id);if(b)b.disabled=false;drawTests(id)}
+async function dropFailed(id){const T=TR[id],c=S.combos.find(c=>c.id===id),bad=T.rows.filter(r=>r.s==='done'&&!r.res.ok);
+ if(!confirm(`Remove ${bad.length} model${bad.length>1?'s':''} that failed the test from “${c.name}”?\n\n`+bad.map(r=>r.t.provider+'/'+r.t.model).join('\n')))return;
+ const keep=c.targets.filter(t=>!bad.some(r=>r.t.provider===t.provider&&r.t.model===t.model));
+ try{await api('/combos/'+id,'PUT',{targets:keep});T.rows=T.rows.filter(r=>!bad.includes(r));await load()}catch(e){alert(e.message)}}
+async function test(id){const c=S.combos.find(c=>c.id===id),o=$('#o'+id);o.className='out';o.textContent='Sending a test request…';
+ try{const r=await fetch('/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+c.apiKey},body:JSON.stringify({messages:[{role:'user',content:'Say hi in 3 words'}],max_tokens:30})});
+ const j=await r.json();o.className='out '+(r.ok?'good':'fail');o.textContent=r.ok?`✓ Answered by ${r.headers.get('x-omni-model')}: ${j.choices?.[0]?.message?.content||''}`:`✗ ${r.status}: ${j.error?.message||JSON.stringify(j).slice(0,200)}`}catch(e){o.className='out fail';o.textContent='✗ '+e.message}}
+
+function stratChg(){$('#raceopts').hidden=$('#strat').value!=='race'}
+let cur={id:'',t:'opencode',env:false};
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9._-]+/g,'-').replace(/^-+|-+$/g,'')||'combo';
+function connect(id){cur.id=id;cur.t='opencode';$('#dlg').showModal();showCfg();ocCheck()}
+// ---- OpenCode: omniLITE writes the combo into opencode.json itself (merging, with a .bak copy) ----
+const ocWhere=()=>({combo:cur.id,scope:document.querySelector('input[name=ocs]:checked').value,dir:$('#ocdir').value.trim()});
+function ocScope(){const pr=ocWhere().scope==='project';$('#ocdirrow').hidden=!pr;if(pr&&!$('#ocdir').value)$('#ocdir').value=localStorage.ocdir||'';ocCheck()}
+function ocShow(s,extra){const def=s.model===s.target;
+ $('#ocrm').hidden=!s.installed;$('#ocgo').textContent=s.installed?'Update in OpenCode':'Save to OpenCode';
+ $('#ocstat').className='ocstat hint';
+ $('#ocstat').innerHTML=`File: <code>${esc(s.file)}</code><br>`+(!s.exists?'The file doesn’t exist yet; it will be created.':s.installed?(s.keyOk?'✓ This combo is set up in OpenCode':'This combo is in the file, but with an old key. Update it to use the current key.')+(def?' and is the default model.':s.model?`. The default model is <code>${esc(s.model)}</code>.`:'.'):'This combo isn’t in the file yet. Your other settings will be kept.'+(s.model?` The current default model is <code>${esc(s.model)}</code>.`:''))+(extra?'<br>'+extra:'')}
+function ocErr(e){$('#ocstat').className='ocstat err';$('#ocstat').textContent=e.message;$('#ocrm').hidden=true}
+async function ocCheck(){const w=ocWhere();if(w.scope==='project'&&!w.dir){$('#ocstat').className='ocstat hint';$('#ocstat').textContent='Enter the full path of the project folder.';$('#ocrm').hidden=true;return}
+ $('#ocstat').className='ocstat hint';$('#ocstat').textContent='Checking OpenCode’s config…';
+ try{ocShow(await api('/opencode?'+new URLSearchParams(w)))}catch(e){ocErr(e)}}
+async function ocApply(remove){const w=ocWhere();if(remove&&!confirm('Remove this combo from OpenCode’s config?'))return;
+ if(w.scope==='project')localStorage.ocdir=w.dir;
+ try{const s=await api('/opencode','POST',{...w,remove,env:cur.env,makeDefault:$('#ocdef').checked});
+  ocShow(s,(remove?'Removed. ':'Saved. Restart OpenCode to pick up the change. ')+(s.backup?`The previous file was kept as <code>${esc(s.backup)}</code>.`:'')+(s.commentsRemoved?' Comments in the file were removed.':'')+(cur.env&&!remove?` Set the key once in PowerShell: <code>setx OMNILITE_KEY "${esc(S.combos.find(c=>c.id===cur.id).apiKey)}"</code>`:''))}catch(e){ocErr(e)}}
+function copyCfg(b){copyText($('#dcode').textContent,b)}
+function showCfg(){const c=S.combos.find(x=>x.id===cur.id),base=S.base.replace('localhost','127.0.0.1'),m=slug(c.name),k=c.apiKey;let note='',code='';
+ $('#envrow').hidden=$('#ocbox').hidden=cur.t!=='opencode';$('#dlgt').textContent='Connect an agent to “'+c.name+'”';
+ if(cur.t==='opencode'){const pid='omnilite-'+m;// one provider entry per combo, because each combo has its own key
+  code=JSON.stringify({$schema:'https://opencode.ai/config.json',model:pid+'/'+m,provider:{[pid]:{npm:'@ai-sdk/openai-compatible',name:'omniLITE '+c.name,options:{baseURL:base,apiKey:cur.env?'{env:OMNILITE_KEY}':k},models:{[m]:{limit:{context:128000,output:8192},name:c.name,tool_call:true}}}}},null,2);
+  note='<b>Or copy it yourself:</b> save as <code>%USERPROFILE%\\.config\\opencode\\opencode.json</code> (global) or <code>opencode.json</code> in your project folder. If the file already exists, merge only the <code>provider</code> and <code>model</code> entries.'+(cur.env?'<br>First run in PowerShell: <code>setx OMNILITE_KEY "'+esc(k)+'"</code> and reopen the terminal.':'')
+ }else if(cur.t==='aider'){
+  code=`# PowerShell\n$env:OPENAI_API_BASE="${base}"\n$env:OPENAI_API_KEY="${k}"\naider --model openai/${m}\n\n# macOS / Linux\nexport OPENAI_API_BASE=${base}\nexport OPENAI_API_KEY=${k}\naider --model openai/${m}`;
+  note='Run these in your project folder. The <code>openai/</code> prefix tells Aider to use an OpenAI-compatible endpoint.'
+ }else if(cur.t==='generic'){
+  code=`Provider:  OpenAI Compatible\nBase URL:  ${base}\nAPI key:   ${k}\nModel ID:  ${m}\n\n# Continue (config.yaml)\nmodels:\n  - name: omniLITE ${c.name}\n    provider: openai\n    model: ${m}\n    apiBase: ${base}\n    apiKey: ${k}`;
+  note='In Cline, Roo Code and Kilo Code pick the <b>OpenAI Compatible</b> provider and fill in the four fields. For Continue, add the YAML block to your <code>config.yaml</code>.'
+ }else{
+  code=`# PowerShell\nInvoke-RestMethod ${base}/chat/completions -Method Post -Headers @{Authorization="Bearer ${k}"} -ContentType "application/json" -Body '{"messages":[{"role":"user","content":"say hi"}],"max_tokens":20}'\n\n# curl\ncurl ${base}/chat/completions -H "Authorization: Bearer ${k}" -H "Content-Type: application/json" -d '{"messages":[{"role":"user","content":"say hi"}],"max_tokens":20}'`;
+  note='If this returns an answer, the gateway and key work, and any remaining problem is in the agent’s config.'}
+ document.querySelectorAll('#dtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===cur.t));$('#dnote').innerHTML=note;$('#dcode').textContent=code}
+function renderProvs(){const cnt={};S.keys.forEach(k=>cnt[k.provider]=(cnt[k.provider]||0)+1);
+ $('#provtbl').innerHTML=tbl(['Provider','Base URL',{h:'Keys',num:1},''],Object.entries(S.providers).map(([id,p])=>[`<span class="prov">${pdot(id)}${esc(p.name)}</span>`+((S.edited||[]).includes(id)?' <span class="chip">Edited</span>':''),`<code>${esc(p.base)}</code>`,{v:cnt[id]||0,num:1},`<div style="text-align:right;white-space:nowrap"><button class="q" onclick="addKeyFor('${sid(id)}')">Add key</button><button class="q" onclick="editProv('${sid(id)}')">Edit</button><button class="q danger" onclick="delProv('${sid(id)}')">Remove</button></div>`]),'No providers. Restore one below or add a custom provider.');
+ $('#hidden').innerHTML=(S.hidden||[]).length?'Removed: '+S.hidden.map(x=>`${esc(x.name)} <button class="q" onclick="restoreProv('${sid(x.id)}')">Restore</button>`).join(' '):''}
+let pedit='';
+function editProv(id){pedit=id;const p=S.providers[id];$('#pname').value=p.name;$('#pbase').value=p.base;$('#preset').hidden=!(S.edited||[]).includes(id);$('#perr').textContent='';$('#pnote').textContent='The base URL must be OpenAI-compatible (usually ending in /v1). Your keys and combos stay as they are.';$('#pdlg').showModal()}
+async function saveProv(){try{await api('/providers/'+pedit,'PUT',{name:$('#pname').value.trim(),base:$('#pbase').value.trim()});$('#pdlg').close();load()}catch(e){$('#perr').textContent=e.message}}
+async function resetProv(){await api('/providers/'+pedit+'/reset','POST',{});$('#pdlg').close();load()}
+async function delProv(id){const p=S.providers[id],nk=S.keys.filter(k=>k.provider===id).length,nt=S.combos.reduce((a,c)=>a+c.targets.filter(t=>t.provider===id).length,0);
+ if(!confirm(`Remove ${p.name}?\n\nThis also deletes its ${nk} key(s) and removes ${nt} model(s) from your combos.`))return;
+ await api('/providers/'+id,'DELETE');sel=sel.filter(t=>t.provider!==id);models=[];$('#mbox').hidden=true;await load()}
+async function restoreProv(id){await api('/providers/restore','POST',{id});load()}
+const fmt=n=>n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e3?(n/1e3).toFixed(1)+'k':String(n||0);
+const dkey=ms=>new Date(ms-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+// header cells / values may be {h|v, num} to right-align numbers
+const tbl=(h,rows,empty)=>rows.length?'<div class="tw"><table><tr>'+h.map(x=>x&&x.num?`<th class="num">${x.h}</th>`:`<th>${x}</th>`).join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(x=>x&&x.num?`<td class="num">${x.v}</td>`:`<td>${x}</td>`).join('')+'</tr>').join('')+'</table></div>':`<p class="empty">${empty||'Nothing yet.'}</p>`;
+const ptbl=(h,rows,empty)=>rows.length?'<div class="panel" style="padding:6px 10px">'+tbl(h,rows)+'</div>':tbl(h,rows,empty);
+function tab(n){for(const p of['keys','combos','usage'])$('#p-'+p).hidden=p!==n;document.querySelectorAll('aside nav button').forEach(b=>{const on=b.dataset.p===n;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});history.replaceState(null,'','#'+n);if(n==='usage')loadUsage()}
+async function resetStats(){if(confirm('Reset all usage statistics?')){await api('/stats/reset','POST',{});loadUsage()}}
+async function loadUsage(){let u;try{u=await api('/stats')}catch(e){return}
+ const T=u.total||{},days=[];for(let i=6;i>=0;i--){const e=(u.days||{})[dkey(Date.now()-i*864e5)]||{};days.push([dkey(Date.now()-i*864e5).slice(5),(e.pt||0)+(e.ct||0)])}
+ const mx=Math.max(1,...days.map(d=>d[1]));
+ $('#tiles').innerHTML=[['Requests',fmt(T.req)],['Success rate',T.req?Math.round((T.ok||0)/T.req*100)+'%':'–'],['Tokens in',fmt(T.pt)],['Tokens out',fmt(T.ct)],['Tokens today',fmt(days[6][1])]].map(([a,b])=>`<div class="fig"><span>${a}</span><b>${b}</b></div>`).join('');
+ $('#bars').innerHTML=days.map((d,i)=>`<div class="bar${i===6?' today':''}" title="${d[1].toLocaleString()} tokens"><span>${fmt(d[1])}</span><i style="height:${Math.round(d[1]/mx*105)}px"></i><span>${i===6?'Today':d[0]}</span></div>`).join('');
+ const pz={};(u.paused||[]).forEach(p=>pz[p.provider+'/'+p.model]=p.secs);
+ $('#paused').innerHTML=ptbl(['Provider','Model','Key',{h:'Resumes in',num:1}],(u.paused||[]).map(p=>[`<span class="prov">${pdot(p.provider)}${pname(p.provider)}</span>`,`<span class="mono">${esc(p.model)}</span>`,esc(p.label||'')||'<span class="mut">–</span>',{v:p.secs>=60?Math.round(p.secs/60)+' min':p.secs+' s',num:1}]),'Nothing is paused. Every model and key is available.');
+ $('#ucombo').innerHTML=ptbl(['Combo',{h:'Requests',num:1},{h:'Failed',num:1},{h:'Tokens',num:1}],Object.entries(u.combos||{}).map(([id,e])=>[esc((u.names||{})[id]||'(deleted combo)'),{v:e.req||0,num:1},{v:e.fail||0,num:1},{v:fmt((e.pt||0)+(e.ct||0)),num:1}]),'No requests yet.');
+ $('#umodel').innerHTML=ptbl(['Model',{h:'Attempts',num:1},{h:'OK',num:1},{h:'Failed',num:1},{h:'Tokens in',num:1},{h:'Tokens out',num:1},'State'],Object.entries(u.models||{}).sort((a,b)=>(b[1].req||0)-(a[1].req||0)).slice(0,25).map(([m,e])=>{const i=m.indexOf('/');return[`<span class="prov">${pdot(m.slice(0,i))}<span class="mono">${esc(m)}</span></span>`,{v:e.req||0,num:1},{v:e.ok||0,num:1},{v:e.fail||0,num:1},{v:fmt(e.pt),num:1},{v:fmt(e.ct),num:1},pz[m]!=null?'<span class="chip warn">Paused</span>':'<span class="chip ok">Ready</span>']}),'No model has been used yet.');
+ $('#urecent').innerHTML=ptbl(['Time','Model','Result',{h:'Tokens',num:1}],(u.recent||[]).slice().reverse().slice(0,12).map(r=>[`<span class="mut">${new Date(r.t).toLocaleTimeString()}</span>`,`<span class="mono" title="${esc(r.combo)}">${esc(r.model.slice(r.model.indexOf('/')+1))}</span>`,r.status===200?`<span class="chip ok">${r.ms} ms</span>`:`<span class="chip bad">${r.status||'error'}</span>`,{v:(r.est?'≈':'')+fmt(r.pt+r.ct),num:1}]),'No requests yet.')}
+setInterval(()=>{if(!$('#p-usage').hidden)loadUsage()},5000);
+// open the step the user is on: keys first until at least one key exists
+load().catch(()=>{}).finally(()=>{const h=location.hash.slice(1);tab(['keys','combos','usage'].includes(h)?h:keyed().length?'combos':'keys')});
+</script></body></html>

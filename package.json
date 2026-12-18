@@ -1,0 +1,1 @@
+{ "name": "omnilite", "version": "0.1.0", "description": "Tiny OpenAI-compatible gateway: many provider keys -> combos -> one API key", "main": "server.js", "scripts": { "start": "node server.js" }, "engines": { "node": ">=18" } }
